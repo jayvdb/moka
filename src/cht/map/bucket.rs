@@ -228,6 +228,7 @@ impl<'g, K: 'g + Eq, V: 'g> BucketArray<K, V> {
         mut modifier: G,
     ) -> Result<Shared<'g, Bucket<K, V>>, (InsertOrModifyState<K, V, F>, G)>
     where
+        K: Clone,
         F: FnOnce() -> V,
         G: FnMut(&K, &V) -> V,
     {
@@ -254,7 +255,18 @@ impl<'g, K: 'g + Eq, V: 'g> BucketArray<K, V> {
                         let this_value = unsafe { &*this_bucket_ref.maybe_value.as_ptr() };
                         let new_value = modifier(this_key, this_value);
 
-                        let (new_bucket, insert_value) = state.into_modify_bucket(new_value);
+                        // IMPORTANT: Reuse the Arc from the existing bucket to avoid
+                        // creating a new Arc instance. This fixes issue #473 where keys
+                        // would be duplicated in memory (once in Bucket.key and once
+                        // in ValueEntry.info.key_hash.key).
+                        // We clone the key from the OLD bucket (this_bucket_ref.key)
+                        // rather than using the one from the state.
+                        let (new_bucket, insert_value) = unsafe {
+                            // SAFETY: We're inside the bucket comparison, so this_bucket_ptr
+                            // is valid and points to a proper Bucket.
+                            let old_bucket = this_bucket_ptr.deref();
+                            state.into_modify_bucket_with_old_key(&old_bucket.key, new_value)
+                        };
 
                         (new_bucket, Some(insert_value))
                     }
@@ -615,13 +627,28 @@ impl<K, V, F: FnOnce() -> V> InsertOrModifyState<K, V, F> {
         }
     }
 
-    fn into_modify_bucket(self, value: V) -> (Owned<Bucket<K, V>>, ValueOrFunction<V, F>) {
+    /// Like `into_modify_bucket`, but reuses the key from the old bucket instead of the one in the state.
+    /// This is used to avoid creating a new Arc when updating an existing entry (issue #473).
+    ///
+    /// When K is Arc<T>, this reuses the same Arc instance from the old bucket, avoiding
+    /// unnecessary Arc clones that would keep old keys alive due to delayed garbage collection.
+    fn into_modify_bucket_with_old_key(
+        self,
+        old_key: &K,
+        value: V,
+    ) -> (Owned<Bucket<K, V>>, ValueOrFunction<V, F>)
+    where
+        K: Clone,
+    {
         match self {
-            InsertOrModifyState::New(k, f) => (
-                Owned::new(Bucket::new(k, value)),
+            InsertOrModifyState::New(_k, f) => (
+                // Reuse the key from the existing bucket instead of the one we have
+                Owned::new(Bucket::new(old_key.clone(), value)),
                 ValueOrFunction::Function(f),
             ),
             InsertOrModifyState::AttemptedInsertion(mut b) => {
+                // Update the bucket's key to reuse the old one
+                b.key = old_key.clone();
                 let insert_value = unsafe {
                     mem::replace(&mut b.maybe_value, MaybeUninit::new(value)).assume_init()
                 };
@@ -629,6 +656,8 @@ impl<K, V, F: FnOnce() -> V> InsertOrModifyState<K, V, F> {
                 (b, ValueOrFunction::Value(insert_value))
             }
             InsertOrModifyState::AttemptedModification(mut b, v_or_f) => {
+                // Update the bucket's key to reuse the old one
+                b.key = old_key.clone();
                 unsafe {
                     mem::drop(
                         mem::replace(&mut b.maybe_value, MaybeUninit::new(value)).assume_init(),

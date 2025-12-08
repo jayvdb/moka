@@ -304,6 +304,7 @@ impl<K: Hash + Eq, V, S: BuildHasher> HashMap<K, V, S> {
         with_previous_entry: impl FnOnce(&K, &V) -> T,
     ) -> Option<T>
     where
+        K: Clone,
         V: Clone,
     {
         let result = self
@@ -410,6 +411,7 @@ impl<K: Hash + Eq, V, S: BuildHasher> HashMap<K, V, S> {
         on_modify: impl FnMut(&K, &V) -> V,
     ) -> Option<V>
     where
+        K: Clone,
         V: Clone,
     {
         self.insert_with_or_modify_entry_and(key, hash, on_insert, on_modify, |_, v| v.clone())
@@ -435,7 +437,10 @@ impl<K: Hash + Eq, V, S: BuildHasher> HashMap<K, V, S> {
         on_insert: impl FnOnce() -> V,
         on_modify: impl FnMut(&K, &V) -> V,
         with_old_entry: impl FnOnce(&K, &V) -> T,
-    ) -> Option<T> {
+    ) -> Option<T>
+    where
+        K: Clone,
+    {
         let result = self.bucket_array_ref(hash).insert_with_or_modify_entry_and(
             key,
             hash,
