@@ -1,4 +1,8 @@
 #![cfg(test)]
+#![cfg(not(miri))]
+// Miri cannot run these tests because they use crossbeam-epoch which has
+// Stacked Borrows violations that miri detects.
+
 //! Tests verifying Arc-wrapped key reuse during cache updates.
 //!
 //! When using `Arc<K>` as cache keys, the Arc is shared between internal
