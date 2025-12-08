@@ -436,6 +436,7 @@ mod tests {
 
     use std::time::Duration;
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn build_cache() {
         // Cache<char, String>
@@ -465,6 +466,7 @@ mod tests {
         assert_eq!(cache.get(&'a').await, Some("Alice"));
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     #[should_panic(expected = "time_to_live is longer than 1000 years")]
     async fn build_cache_too_long_ttl() {
@@ -476,6 +478,7 @@ mod tests {
             .build();
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     #[should_panic(expected = "time_to_idle is longer than 1000 years")]
     async fn build_cache_too_long_tti() {

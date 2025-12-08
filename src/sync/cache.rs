@@ -1897,6 +1897,7 @@ mod tests {
         time::{Duration, Instant as StdInstant},
     };
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn max_capacity_zero() {
         let mut cache = Cache::new(0);
@@ -1915,6 +1916,7 @@ mod tests {
         assert_eq!(cache.entry_count(), 0)
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn basic_single_thread() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -2001,6 +2003,7 @@ mod tests {
         assert!(cache.key_locks_map_is_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn basic_lru_single_thread() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -2096,6 +2099,7 @@ mod tests {
         assert!(cache.key_locks_map_is_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn size_aware_eviction() {
         let weigher = |_k: &&str, v: &(&str, u32)| v.1;
@@ -2219,6 +2223,7 @@ mod tests {
         assert!(cache.key_locks_map_is_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn basic_multi_threads() {
         let num_threads = 4;
@@ -2246,6 +2251,7 @@ mod tests {
         assert!(cache.contains_key(&20));
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn invalidate_all() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -2301,6 +2307,7 @@ mod tests {
         verify_notification_vec(&cache, actual, &expected);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn invalidate_entries_if() -> Result<(), Box<dyn std::error::Error>> {
         use std::collections::HashSet;
@@ -2401,6 +2408,7 @@ mod tests {
         Ok(())
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn time_to_live() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -2483,6 +2491,7 @@ mod tests {
         verify_notification_vec(&cache, actual, &expected);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn time_to_idle() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -2563,6 +2572,7 @@ mod tests {
     }
 
     // https://github.com/moka-rs/moka/issues/359
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn ensure_access_time_is_updated_immediately_after_read() {
         let (clock, mock) = Clock::mock();
@@ -2587,6 +2597,7 @@ mod tests {
         assert_eq!(cache.get(&1), Some(1));
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn time_to_live_by_expiry_type() {
         // Define an expiry type.
@@ -2711,6 +2722,7 @@ mod tests {
         verify_notification_vec(&cache, actual, &expected);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn time_to_idle_by_expiry_type() {
         // Define an expiry type.
@@ -2824,6 +2836,7 @@ mod tests {
 
     /// Verify that the `Expiry::expire_after_read()` method is called in `get_with`
     /// only when the key was already present in the cache.
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn test_expiry_using_get_with() {
         // Define an expiry type, which always return `None`.
@@ -2905,6 +2918,7 @@ mod tests {
     }
 
     // https://github.com/moka-rs/moka/issues/345
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn test_race_between_updating_entry_and_processing_its_write_ops() {
         let (clock, mock) = Clock::mock();
@@ -2942,6 +2956,7 @@ mod tests {
         assert_eq!(cache.entry_count(), 0);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn test_race_between_recreating_entry_and_processing_its_write_ops() {
         let cache = Cache::builder().max_capacity(2).build();
@@ -2971,6 +2986,7 @@ mod tests {
         assert_eq!(cache.get(&'c'), Some("c2"));
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn test_iter() {
         const NUM_KEYS: usize = 50;
@@ -3005,6 +3021,7 @@ mod tests {
     /// - Eight of the threads will update key-values in the cache.
     /// - Eight others will iterate the cache.
     ///
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn test_iter_multi_threads() {
         use std::collections::HashSet;
@@ -3073,6 +3090,7 @@ mod tests {
         assert_eq!(key_set.len(), NUM_KEYS);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn get_with() {
         use std::thread::{sleep, spawn};
@@ -3157,6 +3175,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn get_with_by_ref() {
         use std::thread::{sleep, spawn};
@@ -3242,6 +3261,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn entry_or_insert_with_if() {
         use std::thread::{sleep, spawn};
@@ -3381,6 +3401,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn entry_by_ref_or_insert_with_if() {
         use std::thread::{sleep, spawn};
@@ -3522,6 +3543,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn try_get_with() {
         use std::{
@@ -3663,6 +3685,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn try_get_with_by_ref() {
         use std::{
@@ -3804,6 +3827,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn optionally_get_with() {
         use std::thread::{sleep, spawn};
@@ -3935,6 +3959,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn optionally_get_with_by_ref() {
         use std::thread::{sleep, spawn};
@@ -4066,6 +4091,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn upsert_with() {
         use std::thread::{sleep, spawn};
@@ -4135,6 +4161,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn compute_with() {
         use crate::ops::compute;
@@ -4290,6 +4317,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn try_compute_with() {
         use crate::ops::compute;
@@ -4409,6 +4437,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     // https://github.com/moka-rs/moka/issues/43
     fn handle_panic_in_get_with() {
@@ -4434,6 +4463,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     // https://github.com/moka-rs/moka/issues/43
     fn handle_panic_in_try_get_with() {
@@ -4462,6 +4492,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn test_removal_notifications() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -4521,6 +4552,7 @@ mod tests {
         verify_notification_vec(&cache, actual, &expected);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn test_immediate_removal_notifications_with_updates() {
         // The following `Vec` will hold actual notifications.
@@ -4768,6 +4800,7 @@ mod tests {
 
     // When the eviction listener is not set, calling `run_pending_tasks` once should
     // evict all entries that can be removed.
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn no_batch_size_limit_on_eviction() {
         const MAX_CAPACITY: u64 = 20;
@@ -4831,6 +4864,7 @@ mod tests {
         assert!(cache.contains_key(&(MAX_CAPACITY * 2 - 1)));
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn slow_eviction_listener() {
         const MAX_CAPACITY: u64 = 20;
@@ -4925,6 +4959,7 @@ mod tests {
     // RUST_LOG=moka=info cargo test --features 'logging' -- \
     //   sync::cache::tests::recover_from_panicking_eviction_listener --exact --nocapture
     //
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn recover_from_panicking_eviction_listener() {
         #[cfg(feature = "logging")]
@@ -4979,6 +5014,7 @@ mod tests {
     // This test ensures that the `contains_key`, `get` and `invalidate` can use
     // borrowed form `&[u8]` for key with type `Vec<u8>`.
     // https://github.com/moka-rs/moka/issues/166
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn borrowed_forms_of_key() {
         let cache: Cache<Vec<u8>, ()> = Cache::new(1);
@@ -5078,6 +5114,7 @@ mod tests {
         assert_eq!(Arc::strong_count(&val), 1);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn test_debug_format() {
         let cache = Cache::new(10);

@@ -11,6 +11,7 @@ use moka::future::Cache;
 
 const NUM_THREADS: u8 = 16;
 
+#[cfg_attr(miri, ignore)]
 #[test]
 fn test_get_with() -> Result<(), Box<dyn std::error::Error>> {
     const TEN_MIB: usize = 10 * 1024 * 1024; // 10MiB

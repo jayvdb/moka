@@ -11,6 +11,7 @@ use moka::{future::Cache, Entry};
 const NUM_THREADS: u8 = 16;
 const SITE: &str = "https://www.rust-lang.org/";
 
+#[cfg_attr(miri, ignore)]
 #[tokio::test]
 async fn test_get_with() {
     const TEN_MIB: usize = 10 * 1024 * 1024; // 10MiB
@@ -82,6 +83,7 @@ async fn test_get_with() {
     assert_eq!(call_counter.load(Ordering::Acquire), 1);
 }
 
+#[cfg_attr(miri, ignore)]
 #[tokio::test]
 async fn test_optionally_get_with() {
     let cache = Cache::new(100);
@@ -151,6 +153,7 @@ async fn test_optionally_get_with() {
     assert_eq!(call_counter.load(Ordering::Acquire), 1);
 }
 
+#[cfg_attr(miri, ignore)]
 #[tokio::test]
 async fn test_try_get_with() {
     let cache = Cache::new(100);

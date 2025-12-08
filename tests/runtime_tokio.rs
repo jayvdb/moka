@@ -5,6 +5,7 @@ use std::sync::Arc;
 use moka::future::Cache;
 use tokio::sync::Barrier;
 
+#[cfg_attr(miri, ignore)]
 #[tokio::test]
 async fn main() {
     const NUM_TASKS: usize = 12;

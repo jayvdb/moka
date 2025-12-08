@@ -2741,6 +2741,7 @@ mod tests {
     use super::BaseCache;
 
     #[cfg_attr(target_pointer_width = "16", ignore)]
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn test_skt_capacity_will_not_overflow() {
         use std::collections::hash_map::RandomState;
@@ -2803,6 +2804,7 @@ mod tests {
         };
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn test_per_entry_expiration() {
         use crate::{common::time::Clock, Entry, Expiry};

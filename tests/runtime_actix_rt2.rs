@@ -6,6 +6,7 @@ use actix_rt::System;
 use moka::future::Cache;
 use tokio::sync::Barrier;
 
+#[cfg_attr(miri, ignore)]
 #[actix_rt::test]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     const NUM_TASKS: usize = 12;
