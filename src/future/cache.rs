@@ -2119,6 +2119,7 @@ mod tests {
     };
     use tokio::time::sleep;
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn futures_are_send() {
         let cache = Cache::new(0);
@@ -2191,6 +2192,7 @@ mod tests {
         );
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn max_capacity_zero() {
         let mut cache = Cache::new(0);
@@ -2209,6 +2211,7 @@ mod tests {
         assert_eq!(cache.entry_count(), 0)
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn basic_single_async_task() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -2301,6 +2304,7 @@ mod tests {
         assert!(cache.key_locks_map_is_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn basic_lru_single_thread() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -2402,6 +2406,7 @@ mod tests {
         assert!(cache.key_locks_map_is_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn size_aware_eviction() {
         let weigher = |_k: &&str, v: &(&str, u32)| v.1;
@@ -2531,6 +2536,7 @@ mod tests {
         assert!(cache.key_locks_map_is_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn basic_multi_async_tasks() {
         let num_tasks = 2;
@@ -2581,6 +2587,7 @@ mod tests {
         assert!(cache.contains_key(&20));
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn invalidate_all() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -2643,6 +2650,7 @@ mod tests {
     }
 
     // This test is for https://github.com/moka-rs/moka/issues/155
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn invalidate_all_without_running_pending_tasks() {
         let cache = Cache::new(1024);
@@ -2655,6 +2663,7 @@ mod tests {
         assert_eq!(cache.get(&0).await, None);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn invalidate_entries_if() -> Result<(), Box<dyn std::error::Error>> {
         use std::collections::HashSet;
@@ -2761,6 +2770,7 @@ mod tests {
         Ok(())
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn time_to_live() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -2849,6 +2859,7 @@ mod tests {
         verify_notification_vec(&cache, actual, &expected).await;
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn time_to_idle() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -2935,6 +2946,7 @@ mod tests {
     }
 
     // https://github.com/moka-rs/moka/issues/359
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn ensure_access_time_is_updated_immediately_after_read() {
         let (clock, mock) = Clock::mock();
@@ -2958,6 +2970,7 @@ mod tests {
         assert_eq!(cache.get(&1).await, Some(1));
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn time_to_live_by_expiry_type() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -3088,6 +3101,7 @@ mod tests {
         verify_notification_vec(&cache, actual, &expected).await;
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn time_to_idle_by_expiry_type() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -3207,6 +3221,7 @@ mod tests {
 
     /// Verify that the `Expiry::expire_after_read()` method is called in `get_with`
     /// only when the key was already present in the cache.
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn test_expiry_using_get_with() {
         // Define an expiry type, which always return `None`.
@@ -3288,6 +3303,7 @@ mod tests {
     }
 
     // https://github.com/moka-rs/moka/issues/345
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn test_race_between_updating_entry_and_processing_its_write_ops() {
         let (clock, mock) = Clock::mock();
@@ -3325,6 +3341,7 @@ mod tests {
         assert_eq!(cache.entry_count(), 0);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn test_race_between_recreating_entry_and_processing_its_write_ops() {
         let cache = Cache::builder().max_capacity(2).build();
@@ -3354,6 +3371,7 @@ mod tests {
         assert_eq!(cache.get(&'c').await, Some("c2"));
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn test_iter() {
         const NUM_KEYS: usize = 50;
@@ -3388,6 +3406,7 @@ mod tests {
     /// - Eight of the task will update key-values in the cache.
     /// - Eight others will iterate the cache.
     ///
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn test_iter_multi_async_tasks() {
         use std::collections::HashSet;
@@ -3456,6 +3475,7 @@ mod tests {
         assert_eq!(key_set.len(), NUM_KEYS);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn get_with() {
         let cache = Cache::new(100);
@@ -3538,6 +3558,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn get_with_by_ref() {
         let cache = Cache::new(100);
@@ -3620,6 +3641,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn entry_or_insert_with_if() {
         let cache = Cache::new(100);
@@ -3756,6 +3778,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn entry_by_ref_or_insert_with_if() {
         let cache = Cache::new(100);
@@ -3892,6 +3915,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn try_get_with() {
         use std::sync::Arc;
@@ -4029,6 +4053,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn try_get_with_by_ref() {
         use std::sync::Arc;
@@ -4172,6 +4197,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn optionally_get_with() {
         let cache = Cache::new(100);
@@ -4305,6 +4331,7 @@ mod tests {
         futures_util::join!(task1, task2, task3, task4, task5, task6, task7, task8);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn optionally_get_with_by_ref() {
         let cache = Cache::new(100);
@@ -4440,6 +4467,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn upsert_with() {
         let cache = Cache::new(100);
@@ -4514,6 +4542,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn compute_with() {
         use crate::ops::compute;
@@ -4681,6 +4710,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn try_compute_with() {
         use crate::ops::compute;
@@ -4804,6 +4834,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     // https://github.com/moka-rs/moka/issues/43
     async fn handle_panic_in_get_with() {
@@ -4828,6 +4859,7 @@ mod tests {
         assert_eq!(cache.get_with(1, async { 5 }).await, 5);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     // https://github.com/moka-rs/moka/issues/43
     async fn handle_panic_in_try_get_with() {
@@ -4857,6 +4889,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     // https://github.com/moka-rs/moka/issues/59
     async fn abort_get_with() {
@@ -4889,6 +4922,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     // https://github.com/moka-rs/moka/issues/59
     async fn abort_try_get_with() {
@@ -4924,6 +4958,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn test_removal_notifications() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -4989,6 +5024,7 @@ mod tests {
         verify_notification_vec(&cache, actual, &expected).await;
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn test_removal_notifications_with_updates() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -5089,6 +5125,7 @@ mod tests {
 
     // When the eviction listener is not set, calling `run_pending_tasks` once should
     // evict all entries that can be removed.
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn no_batch_size_limit_on_eviction() {
         const MAX_CAPACITY: u64 = 20;
@@ -5152,6 +5189,7 @@ mod tests {
         assert!(cache.contains_key(&(MAX_CAPACITY * 2 - 1)));
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn slow_eviction_listener() {
         const MAX_CAPACITY: u64 = 20;
@@ -5246,6 +5284,7 @@ mod tests {
     // RUST_LOG=moka=info cargo test --features 'future, logging' -- \
     //   future::cache::tests::recover_from_panicking_eviction_listener --exact --nocapture
     //
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn recover_from_panicking_eviction_listener() {
         #[cfg(feature = "logging")]
@@ -5301,6 +5340,7 @@ mod tests {
         verify_notification_vec(&cache, actual, &expected).await;
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn cancel_future_while_running_pending_tasks() {
         use crate::future::FutureExt;
@@ -5381,6 +5421,7 @@ mod tests {
         assert_eq!(listener_completion_count.load(Ordering::Acquire), 1);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn cancel_future_while_calling_eviction_listener() {
         use crate::future::FutureExt;
@@ -5508,6 +5549,7 @@ mod tests {
         assert_eq!(listener_completion_count.load(Ordering::Acquire), 1);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn cancel_future_while_scheduling_write_op() {
         use futures_util::future::poll_immediate;
@@ -5574,6 +5616,7 @@ mod tests {
     // This test ensures that the `contains_key`, `get` and `invalidate` can use
     // borrowed form `&[u8]` for key with type `Vec<u8>`.
     // https://github.com/moka-rs/moka/issues/166
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn borrowed_forms_of_key() {
         let cache: Cache<Vec<u8>, ()> = Cache::new(1);
@@ -5596,6 +5639,7 @@ mod tests {
         cache.invalidate(key_s).await;
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn drop_value_immediately_after_eviction() {
         use crate::common::test_utils::{Counters, Value};
@@ -5696,6 +5740,7 @@ mod tests {
     }
 
     // https://github.com/moka-rs/moka/issues/383
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn ensure_gc_runs_when_dropping_cache() {
         let cache = Cache::builder().build();
@@ -5707,6 +5752,7 @@ mod tests {
         assert_eq!(Arc::strong_count(&val), 1);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn test_debug_format() {
         let cache = Cache::new(10);

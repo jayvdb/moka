@@ -288,6 +288,7 @@ mod tests {
     }
 
     // This test was ported from Caffeine.
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn heavy_hitters() {
         let mut sketch = FrequencySketch::default();

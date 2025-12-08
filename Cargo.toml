@@ -93,6 +93,7 @@ unexpected_cfgs = { level = "warn", check-cfg = [
     "cfg(armv5te)",
     "cfg(beta_clippy)",
     "cfg(kani)",
+    "cfg(miri)",
     "cfg(moka_loom)",
     "cfg(mips)",
     "cfg(rustver)",

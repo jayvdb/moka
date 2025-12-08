@@ -785,6 +785,7 @@ mod tests {
     use parking_lot::Mutex;
     use std::{error::Error, fmt::Display, sync::Arc, time::Duration};
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn max_capacity_zero() {
         let mut cache = SegmentedCache::new(0, 1);
@@ -803,6 +804,7 @@ mod tests {
         assert_eq!(cache.entry_count(), 0)
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn basic_single_thread() {
         // The following `Vec`s will hold actual and expected notifications.
@@ -889,6 +891,7 @@ mod tests {
         assert!(cache.key_locks_map_is_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn non_power_of_two_segments() {
         let mut cache = SegmentedCache::new(100, 5);
@@ -908,6 +911,7 @@ mod tests {
         assert_eq!(cache.iter().count(), 3);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn size_aware_eviction() {
         let weigher = |_k: &&str, v: &(&str, u32)| v.1;
@@ -1031,6 +1035,7 @@ mod tests {
         assert!(cache.key_locks_map_is_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn basic_multi_threads() {
         let num_threads = 4;
@@ -1066,6 +1071,7 @@ mod tests {
         assert!(cache.contains_key(&20));
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn invalidate_all() {
         use std::collections::HashMap;
@@ -1126,6 +1132,7 @@ mod tests {
         verify_notification_map(&cache, actual, &expected);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn invalidate_entries_if() -> Result<(), Box<dyn std::error::Error>> {
         use std::collections::{HashMap, HashSet};
@@ -1229,6 +1236,7 @@ mod tests {
         Ok(())
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn test_iter() {
         const NUM_KEYS: usize = 50;
@@ -1264,6 +1272,7 @@ mod tests {
     /// - Eight of the threads will update key-values in the cache.
     /// - Eight others will iterate the cache.
     ///
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn test_iter_multi_threads() {
         use std::collections::HashSet;
@@ -1332,6 +1341,7 @@ mod tests {
         assert_eq!(key_set.len(), NUM_KEYS);
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn get_with() {
         use std::thread::{sleep, spawn};
@@ -1416,6 +1426,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn get_with_if() {
         use std::thread::{sleep, spawn};
@@ -1547,6 +1558,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn try_get_with() {
         use std::{
@@ -1694,6 +1706,7 @@ mod tests {
         assert!(cache.is_waiter_map_empty());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn optionally_get_with() {
         use std::thread::{sleep, spawn};
@@ -1828,6 +1841,7 @@ mod tests {
     // This test ensures that the `contains_key`, `get` and `invalidate` can use
     // borrowed form `&[u8]` for key with type `Vec<u8>`.
     // https://github.com/moka-rs/moka/issues/166
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn borrowed_forms_of_key() {
         let cache: SegmentedCache<Vec<u8>, ()> = SegmentedCache::new(1, 2);
@@ -1911,6 +1925,7 @@ mod tests {
         assert_eq!(counters.value_dropped(), KEYS, "value_dropped");
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn test_debug_format() {
         let cache = SegmentedCache::new(10, 4);

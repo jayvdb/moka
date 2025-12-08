@@ -17,6 +17,7 @@ const FILE: &str = "./Cargo.toml";
 
 macro_rules! generate_test_get_with {
     ($test_fn_name:ident, $cache_init:expr) => {
+        #[cfg_attr(miri, ignore)]
         #[test]
         fn $test_fn_name() {
             const TEN_MIB: usize = 10 * 1024 * 1024; // 10MiB
@@ -86,6 +87,7 @@ macro_rules! generate_test_get_with {
 
 macro_rules! generate_test_optionally_get_with {
     ($test_fn_name:ident, $cache_init:expr) => {
+        #[cfg_attr(miri, ignore)]
         #[test]
         fn $test_fn_name() {
             let cache = $cache_init;
@@ -158,6 +160,7 @@ macro_rules! generate_test_optionally_get_with {
 
 macro_rules! generate_test_try_get_with {
     ($test_fn_name:ident, $cache_init:expr) => {
+        #[cfg_attr(miri, ignore)]
         #[test]
         fn $test_fn_name() {
             let cache = $cache_init;

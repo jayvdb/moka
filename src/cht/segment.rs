@@ -618,6 +618,7 @@ mod tests {
     use super::*;
     use crate::cht::test_util::{run_deferred, DropNotifier, NoisyDropper};
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn single_segment() {
         let map =
@@ -642,6 +643,7 @@ mod tests {
         run_deferred();
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn insert_if_not_present() {
         let map =
@@ -669,6 +671,7 @@ mod tests {
     }
 
     #[cfg_attr(mips, ignore)]
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn concurrent_insert_if_not_present() {
         const NUM_THREADS: usize = 64;
@@ -737,6 +740,7 @@ mod tests {
         run_deferred();
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn insertion() {
         const MAX_VALUE: i32 = 512;
@@ -763,6 +767,7 @@ mod tests {
         run_deferred();
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn growth() {
         const MAX_VALUE: i32 = 512;
@@ -795,6 +800,7 @@ mod tests {
     //     memory allocation of 1052 bytes failed
     //     process didn't exit successfully: ... (signal: 6, SIGABRT: process abort signal)
     #[cfg_attr(mips, ignore)]
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn concurrent_insertion() {
         const MAX_VALUE: i32 = 512;
@@ -835,6 +841,7 @@ mod tests {
     }
 
     #[cfg_attr(mips, ignore)]
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn concurrent_growth() {
         const MAX_VALUE: i32 = 512;
@@ -874,6 +881,7 @@ mod tests {
         run_deferred();
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn removal() {
         const MAX_VALUE: i32 = 512;
@@ -899,6 +907,7 @@ mod tests {
     }
 
     #[cfg_attr(mips, ignore)]
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn concurrent_removal() {
         const MAX_VALUE: i32 = 512;
@@ -944,6 +953,7 @@ mod tests {
     }
 
     #[cfg_attr(mips, ignore)]
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn concurrent_insertion_and_removal() {
         const MAX_VALUE: i32 = 512;
@@ -1016,6 +1026,7 @@ mod tests {
     }
 
     #[cfg_attr(mips, ignore)]
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn concurrent_growth_and_removal() {
         const MAX_VALUE: i32 = 512;
@@ -1087,6 +1098,7 @@ mod tests {
         run_deferred();
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn insert_with_or_modify() {
         let map = HashMap::with_capacity(0);
@@ -1110,6 +1122,7 @@ mod tests {
     }
 
     #[cfg_attr(mips, ignore)]
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn concurrent_insert_with_or_modify() {
         const NUM_THREADS: usize = 64;
@@ -1148,6 +1161,7 @@ mod tests {
     }
 
     #[cfg_attr(mips, ignore)]
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn concurrent_overlapped_insertion() {
         const NUM_THREADS: usize = 64;
@@ -1196,6 +1210,7 @@ mod tests {
     //     process didn't exit successfully: ... (signal: 4, SIGILL: illegal instruction)
     //
     #[cfg_attr(any(armv5te, mips), ignore)]
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn concurrent_overlapped_growth() {
         const NUM_THREADS: usize = 64;
@@ -1234,6 +1249,7 @@ mod tests {
     }
 
     #[cfg_attr(mips, ignore)]
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn concurrent_overlapped_removal() {
         const NUM_THREADS: usize = 64;
@@ -1282,6 +1298,7 @@ mod tests {
         run_deferred();
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn drop_value() {
         let key_parent = Arc::new(DropNotifier::new());
@@ -1321,6 +1338,7 @@ mod tests {
         assert!(value_parent.was_dropped());
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn drop_many_values() {
         const NUM_VALUES: usize = 1 << 16;
@@ -1417,6 +1435,7 @@ mod tests {
         }
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn drop_many_values_concurrent() {
         const NUM_THREADS: usize = 64;
@@ -1577,6 +1596,7 @@ mod tests {
         }
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn drop_map_after_concurrent_updates() {
         const NUM_THREADS: usize = 64;
@@ -1720,6 +1740,7 @@ mod tests {
         }
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn remove_if() {
         const NUM_VALUES: i32 = 512;
@@ -1751,6 +1772,7 @@ mod tests {
         run_deferred();
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn keys_in_single_segment() {
         let map =

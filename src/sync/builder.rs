@@ -524,6 +524,7 @@ mod tests {
 
     use std::time::Duration;
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn build_cache() {
         // Cache<char, String>
@@ -553,6 +554,7 @@ mod tests {
         assert_eq!(cache.get(&'a'), Some("Alice"));
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     fn build_segmented_cache() {
         // SegmentCache<char, String>
@@ -594,6 +596,7 @@ mod tests {
         assert_eq!(cache.get(&'b'), Some("Bob"));
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     #[should_panic(expected = "time_to_live is longer than 1000 years")]
     fn build_cache_too_long_ttl() {
@@ -605,6 +608,7 @@ mod tests {
             .build();
     }
 
+    #[cfg_attr(miri, ignore)]
     #[test]
     #[should_panic(expected = "time_to_idle is longer than 1000 years")]
     fn build_cache_too_long_tti() {
