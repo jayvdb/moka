@@ -50,14 +50,16 @@ async fn test_key_arc_sharing_on_insert_and_update_future() {
     // with a NEW Arc (clone), while the old ValueEntry with its key_hash.key
     // is not immediately freed due to crossbeam-epoch GC.
     
-    // Let's verify this is the case
-    assert!(
-        count_after_update > count_after_first_insert,
-        "Bug confirmed: Arc count increased from {} to {} after update, \
-         indicating old key not freed",
-        count_after_first_insert,
-        count_after_update
-    );
+    // Verify exact counts
+    assert_eq!(count_after_first_insert, 2,
+        "After first insert: expected 2 refs (local + shared in cache), got {}",
+        count_after_first_insert);
+    
+    assert_eq!(count_after_update, 3,
+        "Bug confirmed! After update: expected 3 refs (local + new Bucket.key + old key_hash.key), got {}",
+        count_after_update);
+    
+    println!("Bug confirmed: Arc count is {} (should be 2 if bug were fixed)", count_after_update);
 }
 
 #[cfg(feature = "sync")]
@@ -85,41 +87,55 @@ fn test_key_arc_sharing_on_insert_and_update_sync() {
     let count_after_update = Arc::strong_count(&key);
     println!("Sync - After update: Arc::strong_count = {}", count_after_update);
     
-    // Verify the bug
-    assert!(
-        count_after_update > count_after_first_insert,
-        "Bug confirmed: Arc count increased from {} to {} after update, \
-         indicating old key not freed",
-        count_after_first_insert,
-        count_after_update
-    );
+    // Verify exact counts
+    assert_eq!(count_after_first_insert, 2,
+        "After first insert: expected 2 refs (local + shared in cache), got {}",
+        count_after_first_insert);
+    
+    assert_eq!(count_after_update, 3,
+        "Bug confirmed! After update: expected 3 refs (local + new Bucket.key + old key_hash.key), got {}",
+        count_after_update);
+    
+    println!("Bug confirmed: Arc count is {} (should be 2 if bug were fixed)", count_after_update);
 }
 
 #[cfg(feature = "future")]
 #[tokio::test]
 async fn test_key_arc_cloning_behavior_future() {
-    // This test demonstrates the root cause more directly
+    // This test demonstrates the root cause with a large key
     use moka::future::Cache;
 
-    let cache: Cache<Vec<u8>, ()> = Cache::new(10);
-    let key = vec![1u8; 1 << 20]; // 1 MB key
+    let cache: Cache<Arc<Vec<u8>>, ()> = Cache::new(10);
+    let key = Arc::new(vec![1u8; 1 << 20]); // 1 MB key wrapped in Arc
+    
+    println!("\n=== Testing with large 1MB key ===");
+    println!("Initial Arc count: {}", Arc::strong_count(&key));
     
     // First insert
     cache.insert(key.clone(), ()).await;
-    
-    // At this point, we expect roughly 1 MB of memory for the key
-    // (shared between Bucket.key and key_hash.key as they're the same Arc)
+    let count_after_first = Arc::strong_count(&key);
+    println!("After first insert: {} (1 local + 1 shared in cache)", count_after_first);
     
     // Second insert (update) - this should ideally not allocate another 1 MB
     cache.insert(key.clone(), ()).await;
+    let count_after_update = Arc::strong_count(&key);
+    println!("After update: {} (1 local + 1 new Bucket.key + 1 old key_hash.key)", count_after_update);
     
     // Due to the bug, we now have:
-    // - New Bucket.key pointing to a NEW Arc<Vec<u8>> (1 MB)
-    // - Old key_hash.key still pointing to the OLD Arc<Vec<u8>> (1 MB, not yet GC'd)
-    // Total: 2 MB instead of 1 MB
+    // - New Bucket.key pointing to a NEW Arc (references the 1 MB Vec)
+    // - Old key_hash.key still pointing to the OLD Arc (references the same 1 MB Vec)
+    // The 1 MB Vec itself is shared (only one copy), but we have TWO Arc pointers to it
+    // This means 2x Arc overhead + the key is kept alive longer than necessary
     
-    // We can't easily measure memory directly, but we can verify the Arc behavior
-    // by using a custom type with Arc reference counting
+    assert_eq!(count_after_first, 2,
+        "After first insert: expected 2 Arc refs, got {}",
+        count_after_first);
+    
+    assert_eq!(count_after_update, 3,
+        "After update: expected 3 Arc refs (proving double Arc storage), got {}",
+        count_after_update);
+    
+    println!("✓ With 1MB key: Arc duplicated, keeping old reference alive unnecessarily");
 }
 
 #[cfg(feature = "sync")]
@@ -153,7 +169,12 @@ fn test_demonstrates_arc_cloning_on_bucket_creation() {
     }
     cache.run_pending_tasks();
     
-    println!("After GC attempts: {}", Arc::strong_count(&key));
+    let count_after_gc = Arc::strong_count(&key);
+    println!("After GC attempts: {}", count_after_gc);
+    
+    assert_eq!(count_after_gc, 3,
+        "Even after GC attempts, Arc count should still be 3 (bug persists), got {}",
+        count_after_gc);
 }
 
 #[cfg(feature = "sync")]
@@ -238,8 +259,106 @@ async fn test_key_stored_in_two_places_detailed_future() {
     let count_after_update = Arc::strong_count(&key);
     println!("After update: {}", count_after_update);
     
+    assert_eq!(count_after_first, 2,
+        "After first insert: expected 2 refs (local + shared in cache), got {}",
+        count_after_first);
+    
     assert_eq!(count_after_update, 3,
-        "Bug confirmed in async version too!");
+        "Bug confirmed! After update: expected 3 refs (local + new Bucket.key + old key_hash.key), got {}",
+        count_after_update);
     
     println!("✓ Bug confirmed in async cache as well");
 }
+
+#[cfg(feature = "sync")]
+#[test]
+fn test_key_memory_with_drop_counter() {
+    // This test uses a drop counter to prove the old key is not freed immediately
+    use moka::sync::Cache;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+
+    static DROP_COUNT: AtomicUsize = AtomicUsize::new(0);
+    
+    #[derive(Debug, Clone)]
+    struct TrackedKey {
+        id: usize,
+        #[allow(dead_code)]
+        data: Vec<u8>,
+    }
+    
+    impl Drop for TrackedKey {
+        fn drop(&mut self) {
+            DROP_COUNT.fetch_add(1, Ordering::SeqCst);
+            println!("  Dropped TrackedKey #{}", self.id);
+        }
+    }
+    
+    impl PartialEq for TrackedKey {
+        fn eq(&self, other: &Self) -> bool {
+            self.id == other.id
+        }
+    }
+    
+    impl Eq for TrackedKey {}
+    
+    impl std::hash::Hash for TrackedKey {
+        fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+            self.id.hash(state);
+        }
+    }
+    
+    println!("\n=== Testing key memory with drop counter ===");
+    DROP_COUNT.store(0, Ordering::SeqCst);
+    
+    let cache: Cache<Arc<TrackedKey>, String> = Cache::new(10);
+    let key = Arc::new(TrackedKey {
+        id: 1,
+        data: vec![0u8; 1024], // 1 KB
+    });
+    
+    println!("Initial: Arc::strong_count = {}, drops = {}", 
+             Arc::strong_count(&key), DROP_COUNT.load(Ordering::SeqCst));
+    
+    // First insert
+    cache.insert(key.clone(), "value1".to_string());
+    cache.run_pending_tasks();
+    
+    let count_after_first = Arc::strong_count(&key);
+    let drops_after_first = DROP_COUNT.load(Ordering::SeqCst);
+    println!("After insert: Arc count = {}, drops = {}", count_after_first, drops_after_first);
+    
+    assert_eq!(count_after_first, 2, "Expected 2 Arc refs after first insert");
+    assert_eq!(drops_after_first, 0, "No drops should occur yet");
+    
+    // Update - this should replace the value but demonstrates the Arc issue
+    cache.insert(key.clone(), "value2".to_string());
+    cache.run_pending_tasks();
+    
+    let count_after_update = Arc::strong_count(&key);
+    let drops_after_update = DROP_COUNT.load(Ordering::SeqCst);
+    println!("After update: Arc count = {}, drops = {}", count_after_update, drops_after_update);
+    
+    assert_eq!(count_after_update, 3, "Bug! Expected 3 Arc refs after update");
+    assert_eq!(drops_after_update, 0, "Old Arc not dropped yet due to GC delay");
+    
+    // Even aggressive GC attempts don't help immediately
+    for i in 0..200 {
+        let temp_key = Arc::new(TrackedKey {
+            id: i + 100,
+            data: vec![0u8; 1024],
+        });
+        cache.insert(temp_key, format!("temp_{}", i));
+    }
+    cache.run_pending_tasks();
+    
+    let count_after_gc = Arc::strong_count(&key);
+    println!("After GC attempts: Arc count = {} (old Arc still not freed)", count_after_gc);
+    
+    // The Arc count remains 3, proving the old key_hash.key is kept alive
+    assert_eq!(count_after_gc, 3, 
+        "Even after GC attempts, Arc count is still 3 (bug persists)");
+    
+    println!("✓ Confirmed: Old Arc in key_hash.key persists, causing memory overhead");
+}
+
