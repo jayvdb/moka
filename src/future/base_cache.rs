@@ -524,12 +524,18 @@ where
             |_k, old_entry| {
                 let old_weight = old_entry.policy_weight();
 
+                // For issue #473: Reuse the Arc<K> from the old entry's KeyHash to avoid
+                // creating a duplicate Arc when K is already Arc<T>. This prevents keeping
+                // old keys alive unnecessarily due to delayed garbage collection.
+                let old_key_from_entry = Arc::clone(&old_entry.entry_info().key_hash().key);
+
                 // Create this OldEntryInfo _before_ creating a new ValueEntry, so
                 // that the OldEntryInfo can preserve the old EntryInfo's
                 // last_accessed and last_modified timestamps.
                 let old_info = OldEntryInfo::new(old_entry);
                 let (entry, gen) = self.new_value_entry_from(value.clone(), ts, weight, old_entry);
-                let upd_op = WriteOp::new_upsert(&key, hash, &entry, gen, old_weight, weight);
+                let upd_op =
+                    WriteOp::new_upsert(&old_key_from_entry, hash, &entry, gen, old_weight, weight);
                 let cnt = op_cnt2.fetch_add(1, Ordering::Relaxed);
                 op2 = Some((cnt, old_info, upd_op));
                 entry

@@ -202,7 +202,10 @@ where
         on_insert: impl FnOnce() -> V,
         mut on_modify: impl FnMut(&K, &V) -> V,
         with_old_entry: impl FnOnce(&K, &V) -> T,
-    ) -> Option<T> {
+    ) -> Option<T>
+    where
+        K: Clone,
+    {
         let guard = &crossbeam_epoch::pin();
         let current_ref = self.get(guard);
         let mut bucket_array_ref = current_ref;
