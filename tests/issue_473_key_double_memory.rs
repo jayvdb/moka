@@ -60,12 +60,14 @@ async fn test_key_arc_sharing_on_insert_and_update_future() {
         count_after_first_insert
     );
 
-    assert_eq!(count_after_update, 3,
-        "Bug confirmed! After update: expected 3 refs (local + new Bucket.key + old key_hash.key), got {}",
-        count_after_update);
+    assert_eq!(
+        count_after_update, 2,
+        "Bug FIXED! After update: expected 2 refs (Arc is reused), got {}",
+        count_after_update
+    );
 
     println!(
-        "Bug confirmed: Arc count is {} (should be 2 if bug were fixed)",
+        "Bug FIXED: Arc count is {} (properly reusing the Arc!)",
         count_after_update
     );
 }
@@ -108,12 +110,14 @@ fn test_key_arc_sharing_on_insert_and_update_sync() {
         count_after_first_insert
     );
 
-    assert_eq!(count_after_update, 3,
-        "Bug confirmed! After update: expected 3 refs (local + new Bucket.key + old key_hash.key), got {}",
-        count_after_update);
+    assert_eq!(
+        count_after_update, 2,
+        "Bug FIXED! After update: expected 2 refs (Arc is reused), got {}",
+        count_after_update
+    );
 
     println!(
-        "Bug confirmed: Arc count is {} (should be 2 if bug were fixed)",
+        "Bug FIXED: Arc count is {} (properly reusing the Arc!)",
         count_after_update
     );
 }
@@ -159,12 +163,12 @@ async fn test_key_arc_cloning_behavior_future() {
     );
 
     assert_eq!(
-        count_after_update, 3,
-        "After update: expected 3 Arc refs (proving double Arc storage), got {}",
+        count_after_update, 2,
+        "After update: expected 2 Arc refs (bug FIXED), got {}",
         count_after_update
     );
 
-    println!("✓ With 1MB key: Arc duplicated, keeping old reference alive unnecessarily");
+    println!("✓ With 1MB key: Arc properly reused, no unnecessary references");
 }
 
 #[cfg(feature = "sync")]
